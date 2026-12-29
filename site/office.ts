@@ -87,7 +87,7 @@ export function startOffice(tour: HTMLElement) {
     }),
     person("하준", 6, tile(33, 9.2), {
       visit: tile(29, 6.5),
-      line: "회의실에서는 떨어져 앉아도 다 들려요. 밖에서는 안 들리고요.",
+      line: "회의실에서의 대화는 회의실에서만 들려요! 밖에서는 안 들린답니다~",
     }),
     person("제니", 5, tile(31.6, 29.9), {
       visit: tile(29.9, 30.4),
