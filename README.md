@@ -82,3 +82,11 @@ brew install livekit
 구역 채팅은 서버가 같은 구역에 있는 사람에게만 보낸다. 저장하지 않으므로 창을 닫으면 사라진다. 전체 채팅은 저장되어 서버를 다시 켜도 남는다.
 
 이동은 클라이언트가 먼저 움직이고 서버가 속도와 벽을 검증한다. 규칙에 어긋나면 서버 위치로 되돌린다.
+
+## 포트폴리오 페이지
+
+GitHub Pages용 소개 페이지는 `site`에 있고, 빌드 결과는 `docs`에 생긴다. 맨 위의 맵은 앱의 그리기, 길 찾기, 대화 판정 코드를 그대로 쓴다.
+
+- 내용 추가: `site/content.ts`의 `improvements`(개선 과정), `scenarios`(사용 설명), `features`(기능), `plans`(앞으로의 과제) 등에 항목을 더한다. 사용 설명의 그림은 `site/public/media`에 움직이는 것과 멈춘 것을 함께 넣는다.
+- 미리 보기: `npm run site`
+- 반영: `npm run site:build`를 실행하고 `docs`까지 커밋한다. `docs`의 `index.html`, `assets`, `media`는 직접 고치지 않는다.

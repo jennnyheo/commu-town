@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "metaverse-office", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4320 }
+    { "name": "metaverse-office", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4320 },
+    { "name": "portfolio", "runtimeExecutable": "npm", "runtimeArgs": ["run", "site", "--", "--port", "4340", "--strictPort"], "port": 4340 }
   ]
 }

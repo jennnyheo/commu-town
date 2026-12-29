@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OFFice — 기획부터 사용법까지</title>
+    <meta name="description" content="팀의 소통이 답답해서 만든 온라인 사무실. 왜 만들었고, 어떻게 고쳤고, 어떻게 쓰는지 정리했습니다." />
+    <meta name="theme-color" content="#4a3326" />
+    <meta property="og:title" content="OFFice" />
+    <meta property="og:description" content="궁금할 때 바로 물어볼 수 있는 온라인 사무실" />
+    <meta property="og:image" content="https://jennnyheo.github.io/commu-town/media/og.jpg" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%2364854f' d='M2 0h4v4H2zM1 1h6v2H1z'/%3E%3Cpath fill='%23c65a3c' d='M1 4h6v1H1zM2 5h4v3H2z'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <script type="module" crossorigin src="./assets/index.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index.css">
+  </head>
+  <body>
+    <header>
+      <nav aria-label="페이지 안">
+        <a href="#why">배경</a><a href="#improvements">개선</a><a href="#guide">사용법</a><a href="#next">앞으로</a><a href="#techs">Techs</a>
+      </nav>
+      <h1>OFFice</h1>
+      <p>궁금할 때 바로 물어볼 수 있는 온라인 사무실</p>
+    </header>
+
+    <div class="tour">
+      <canvas id="map" tabindex="0" role="application" aria-label="사무실 맵. 방향키로 걸을 수 있습니다."></canvas>
+      <div id="bubbles" aria-hidden="true"></div>
+      <p id="place" aria-hidden="true">사무실</p>
+      <div class="walks">
+        <p>바닥을 눌러 직접 걸어 보세요.</p>
+        <button type="button" data-visit="헤일리">헤일리 만나기</button>
+        <button type="button" data-visit="하준">회의실 들어가기</button>
+        <button type="button" data-visit="제니">제니의 자리 구경하기</button>
+      </div>
+      <p id="spoken" class="unseen" role="status"></p>
+    </div>
+
+    <main>
+      <section id="why" class="why" aria-labelledby="why-title">
+        <h2 id="why-title">WHY?</h2>
+        <div class="story"><p>최근 프로젝트를 하면서 소통이 잘 안 된다고 느낀 적이 많았습니다. 누가 언제 휴가인지, 회의는 언제인지, 일정은 어떻게 되는지, 개발은 어떤 방향으로 가야 하는지. 다 같이 알고 있어야 할 것들인데 공유가 되지 않아 참 답답했습니다.</p>
+<p>왜 이렇게 공유가 안 될까? 어떻게 하면 나아질까? 계속 고민하다가, 우리 팀이 함께 쓸 시스템을 직접 만들어 보기로 했습니다.</p></div>
+      </section>
+
+      <section id="how" class="how" aria-labelledby="how-title">
+        <h2 id="how-title">HOW</h2>
+        <p class="story">문서를 하나 더 만든다고 해결될 것 같지는 않았습니다. 그보다는 궁금할 때 옆자리에 묻듯 바로 물어볼 수 있으면 좋겠다고 생각했습니다. 그래서 누가 있는지 보이고, 다가가면 말을 걸 수 있고, 자리에 없으면 메시지를 남길 수 있는 온라인 사무실을 만들었습니다.</p>
+        <dl class="questions"><div><dt>그분 오늘 자리에 계신가요?</dt><dd>사람 목록을 열면 지금 접속해 있는지 바로 보입니다. 휴가라서 안 계시면 메시지를 남겨 두면 됩니다.</dd></div>
+<div><dt>회의는 지금 어디서 하나요?</dt><dd>맵을 보면 회의실에 누가 모여 있는지 보입니다. 그대로 걸어 들어가면 됩니다.</dd></div>
+<div><dt>일정은 어디까지 왔나요?</dt><dd>전체 채팅에 편하게 물어보세요. 최근 대화가 남아 있어서 나중에 들어온 분도 함께 볼 수 있습니다.</dd></div>
+<div><dt>이 방향으로 개발하는 게 맞나요?</dt><dd>만나서 같은 화면을 보며 이야기하고, 그 자리에서 정하면 됩니다.</dd></div></dl>
+      </section>
+
+      <section id="improvements" class="improvements" aria-labelledby="improvements-title">
+        <h2 id="improvements-title">써 보면서 이렇게 고쳤습니다</h2>
+        <p class="first"><strong>첫 버전</strong> 아바타로 돌아다니는 사무실에 채팅과 음성, 화상을 넣고, 초대 링크로 들어올 수 있게 했습니다. 여기까지 만들고 직접 써 보기 시작했습니다.</p>
+        <ol><li id="first">
+  <div class="round"><p>1차 개선</p><h3>자리에 없는 분에게도 말을 남길 수 있게</h3></div>
+  <dl>
+    <dt>써 보니</dt><dd>누가 들어와 있는지 한눈에 안 보였습니다. 한 사람에게만 따로 말을 남길 방법도 없었습니다.</dd>
+    <dt>바꾼 것</dt><dd><ul><li>사람 목록을 온라인과 오프라인으로 나눴습니다</li>
+<li>1:1 메시지와 화면 공유를 넣었습니다</li>
+<li>맵을 확대하고, 누른 곳으로 바로 걸어가게 했습니다</li>
+<li>각자 내 사무실을 골라 꾸밀 수 있게 했습니다</li></ul></dd>
+    <dt>달라진 점</dt><dd>이제 동료가 접속해 있지 않아도 말을 남길 수 있습니다. 다음에 들어오면 바로 보입니다.</dd>
+  </dl>
+</li>
+<li id="second">
+  <div class="round"><p>2차 개선</p><h3>찾아가지 않아도 바로 말을 걸 수 있게</h3></div>
+  <dl>
+    <dt>써 보니</dt><dd>메시지를 어디서 보내야 하는지 찾기 어려웠습니다. 이름이 같은 사람이 있으면 누구에게 보내는지도 헷갈렸습니다.</dd>
+    <dt>바꾼 것</dt><dd><ul><li>목록의 모든 이름 옆에 "채팅하기" 버튼을 두었습니다</li>
+<li>이름이 겹치지 않게 하고, 한번 정한 이름은 계속 쓰게 했습니다</li>
+<li>"내보내기"는 관리자에게만 보이게 했습니다</li></ul></dd>
+    <dt>달라진 점</dt><dd>맵 어디에 있든 목록에서 이름만 찾으면 바로 대화할 수 있습니다.</dd>
+  </dl>
+</li>
+<li id="third">
+  <div class="round"><p>3차 개선</p><h3>만나면 바로 이야기할 수 있게</h3></div>
+  <dl>
+    <dt>써 보니</dt><dd>옆에 가도 무엇을 눌러야 이야기를 시작할 수 있는지 알기 어려웠습니다.</dd>
+    <dt>바꾼 것</dt><dd><ul><li>만나면 화상으로 할지, 채팅으로 할지, 나중에 할지 물어보게 했습니다</li>
+<li>만나서 켠 카메라와 마이크는 헤어지면 꺼지게 했습니다</li></ul></dd>
+    <dt>달라진 점</dt><dd>만나면 자연스럽게 이야기가 시작됩니다. 다음에 만난 분에게 내 얼굴이 갑자기 보일 걱정도 없습니다.</dd>
+  </dl>
+</li></ol>
+      </section>
+
+      <section id="guide" class="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">이렇게 사용하세요</h2>
+        <article class="scenario" id="ask-now">
+  <div>
+    <h3>지금 바로 물어보고 싶을 때</h3>
+    <p>일하다가 막혔는데, 회의를 잡을 정도는 아니고 글로 쓰자니 길어질 때가 있습니다.</p>
+    <ol><li>맵에서 동료를 찾아 그 옆을 누르세요. 아바타가 걸어갑니다.</li>
+<li>가까워지면 창이 뜹니다. "화상으로"를 골라 보세요.</li>
+<li>말로 설명하기 어려우면 "화면 공유"를 눌러 같은 화면을 보세요.</li>
+<li>다 이야기했으면 그냥 걸어 나오면 됩니다. 카메라와 마이크는 알아서 꺼집니다.</li></ol>
+  </div>
+  <figure style="--w:860;--h:684">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="./media/meet-still.webp">
+      <img src="./media/meet.webp" data-still="./media/meet-still.webp" width="860" height="684" alt="라운지에서 동료에게 걸어가 화상으로 이야기하고 화면을 공유하는 장면" loading="lazy">
+    </picture>
+    <button type="button" class="pause" hidden>멈추기</button>
+  </figure>
+</article>
+<article class="scenario" id="leave-word">
+  <div>
+    <h3>동료가 자리에 있는지 모를 때</h3>
+    <p>물어볼 게 있는데, 휴가이신지 회의 중이신지 알 수 없을 때가 있습니다.</p>
+    <ol><li>"사람"을 누르면 온라인과 오프라인으로 나뉜 목록이 나옵니다.</li>
+<li>이름 옆의 "채팅하기"를 눌러 메시지를 보내세요.</li>
+<li>접속 중이면 바로 볼 수 있고, 아니면 다음에 들어왔을 때 보게 됩니다.</li></ol>
+  </div>
+  <figure style="--w:580;--h:684">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="./media/message-still.webp">
+      <img src="./media/message.webp" data-still="./media/message-still.webp" width="580" height="684" alt="사람 목록에서 동료를 골라 1:1 메시지를 주고받는 장면" loading="lazy">
+    </picture>
+    <button type="button" class="pause" hidden>멈추기</button>
+  </figure>
+</article>
+<article class="scenario" id="decide">
+  <div>
+    <h3>모여서 방향을 정할 때</h3>
+    <p>개발 방향에 대한 생각이 서로 다를 때는, 모여서 자료를 같이 보는 게 가장 빠릅니다.</p>
+    <ol><li>회의실로 걸어 들어가세요. 안에서는 떨어져 있어도 모두와 이야기할 수 있습니다.</li>
+<li>"화상으로"를 고르면 얼굴을 보며 이야기할 수 있습니다.</li>
+<li>"화면 공유"로 일정이나 자료를 같이 보세요. 회의실 밖에는 들리지도, 보이지도 않습니다.</li></ol>
+  </div>
+  <figure style="--w:860;--h:684">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="./media/meeting-still.webp">
+      <img src="./media/meeting.webp" data-still="./media/meeting-still.webp" width="860" height="684" alt="회의실에 들어가 화상으로 이야기하며 자료 화면을 공유하는 장면" loading="lazy">
+    </picture>
+    <button type="button" class="pause" hidden>멈추기</button>
+  </figure>
+</article>
+<article class="scenario" id="join">
+  <div>
+    <h3>새 팀원이 들어왔을 때</h3>
+    <p>새로 오신 분에게도 자기 자리가 있으면 훨씬 빨리 편해집니다.</p>
+    <ol><li>관리자가 "관리"에서 초대 링크를 만들어 보내 주세요.</li>
+<li>새 팀원은 링크를 열고 이름을 정하면 바로 들어올 수 있습니다.</li>
+<li>"내 자리"에서 마음에 드는 빈 사무실을 고르세요.</li>
+<li>바닥을 바꾸고 스티커를 끌어다 놓은 뒤 저장하면 끝입니다.</li></ol>
+  </div>
+  <figure style="--w:1180;--h:740">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="./media/desk-still.webp">
+      <img src="./media/desk.webp" data-still="./media/desk-still.webp" width="1180" height="740" alt="빈 사무실을 골라 화초, 고양이, 가랜드로 꾸미고 그 자리로 걸어가는 장면" loading="lazy">
+    </picture>
+    <button type="button" class="pause" hidden>멈추기</button>
+  </figure>
+</article>
+        <p class="note">시험용 계정으로 녹화했습니다. 카메라와 공유 화면은 그림입니다.</p>
+      </section>
+
+      <section id="features" class="features" aria-labelledby="features-title">
+        <h2 id="features-title">기능 한눈에 보기</h2>
+        <div class="groups"><div><h3>함께 있기</h3><dl><dt>사람 목록</dt><dd>누가 접속해 있고 어디에 있는지 볼 수 있습니다</dd>
+<dt>이동</dt><dd>맵을 누르거나 방향키로 걷습니다. 마우스 휠로 확대할 수 있습니다</dd>
+<dt>구역</dt><dd>사무실, 회의실, 라운지와 개인 사무실 12개가 있습니다</dd></dl></div>
+<div><h3>이야기하기</h3><dl><dt>음성과 화상</dt><dd>가까이 있거나 같은 방에 있는 분과 이야기합니다</dd>
+<dt>화면 공유</dt><dd>지금 이야기할 수 있는 분에게만 보입니다</dd>
+<dt>채팅</dt><dd>전체, 같은 구역, 1:1로 보낼 수 있습니다</dd></dl></div>
+<div><h3>내 자리와 관리</h3><dl><dt>자리 꾸미기</dt><dd>바닥 5종과 스티커 20종으로 꾸밉니다</dd>
+<dt>초대</dt><dd>링크 하나로 한 명이 들어올 수 있고, 7일 동안 쓸 수 있습니다</dd>
+<dt>관리자</dt><dd>역할 변경, 내보내기, 이용 중지, 비밀번호 재설정을 맡습니다</dd></dl></div></div>
+      </section>
+
+      <section id="next" class="next" aria-labelledby="next-title">
+        <h2 id="next-title">앞으로 이렇게 개선하려고 합니다</h2>
+        <article class="plan" id="work-mode">
+  <div class="round"><p>과제 1</p><h3>지금 말을 걸어도 되는지 보여 주기</h3></div>
+  <div>
+    <p>온라인이라고 해서 늘 이야기할 수 있는 건 아닙니다. 지금은 접속했는지, 어디에 있는지만 보여서 집중하고 있는지, 잠깐 자리를 비웠는지까지는 알 수 없습니다.</p>
+    <p><strong>이름 옆에 업무 모드를 보여 주려고 합니다. 집중 모드일 때는 방해받지 않도록 알림도 막습니다.</strong></p>
+    <dl class="modes"><div><dt>온라인, 오프라인</dt><dd>접속하면 자동으로 바뀝니다</dd></div>
+<div><dt>회의 중, 잠시 자리 비움, 집중 모드</dt><dd>필요할 때 직접 고릅니다</dd></div>
+<div><dt>휴가 중</dt><dd>휴가 일정을 등록하면 그날 자동으로 바뀝니다</dd></div></dl>
+    
+  </div>
+</article>
+<article class="plan" id="schedule">
+  <div class="round"><p>과제 2</p><h3>채팅에서 말하면 일정으로 등록하기</h3></div>
+  <div>
+    <p>휴가나 일정은 보통 채팅에서 한마디로 알리고 지나갑니다. 대화가 쌓이면 묻혀 버리고, 일정표에 따로 옮겨 적는 건 자꾸 잊게 됩니다.</p>
+    <p><strong>채팅에서 날짜와 휴가 이야기를 알아듣고, 일정에 등록할지 먼저 물어봅니다.</strong></p>
+<p><strong>등록한 휴가와 프로젝트 일정은 팀 모두가 한곳에서 볼 수 있게 공지합니다.</strong></p>
+    
+    <figure class="sketch">
+      <p class="said"><b>제니</b>저 12월 25일 연차입니다.</p>
+      <div class="ask"><p>휴가 일정으로 등록하시겠습니까?</p><p class="entry">제니, 12월 25일 연차</p><p class="choices" aria-hidden="true"><span>등록하기</span><span>아니요</span></p></div>
+      <figcaption>구상 중인 화면입니다. 등록하면 팀 일정에 올라가고, 그날은 자동으로 "휴가 중"이 됩니다.</figcaption>
+    </figure>
+  </div>
+</article>
+<article class="plan" id="vote">
+  <div class="round"><p>과제 3</p><span>검토 중</span><h3>투표로 의견 모으기</h3></div>
+  <div>
+    <p>회의 시간이나 개발 방향처럼 여럿의 의견이 필요한 일은, 채팅으로 하나씩 답을 받다 보면 정리가 어렵습니다.</p>
+    <p><strong>채팅에서 바로 투표를 열고 결과를 함께 보는 기능을 생각하고 있습니다.</strong></p>
+    
+    
+  </div>
+</article>
+      </section>
+
+      <section id="techs" class="techs" aria-labelledby="techs-title">
+        <h2 id="techs-title">Techs</h2>
+        <dl><div><dt>Frontend</dt><dd>React, Phaser, Vite</dd></div>
+<div><dt>Realtime</dt><dd>Colyseus</dd></div>
+<div><dt>Voice, Video</dt><dd>LiveKit (WebRTC)</dd></div>
+<div><dt>Database</dt><dd>PostgreSQL, PGlite</dd></div>
+<div><dt>Publishing</dt><dd>Cloudflare Tunnel</dd></div>
+<div><dt>Language, Test</dt><dd>TypeScript, Vitest</dd></div></dl>
+      </section>
+    </main>
+
+    <footer>
+      <p>코드와 실행 방법은 GitHub에 있습니다.</p>
+      <p><a href="https://github.com/jennnyheo/commu-town">저장소 보기</a> <a href="https://github.com/jennnyheo/commu-town/blob/main/docs/concept.md">컨셉 문서 보기</a></p>
+    </footer>
+  </body>
+</html>

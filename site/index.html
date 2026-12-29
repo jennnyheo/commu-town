@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OFFice — 기획부터 사용법까지</title>
+    <meta name="description" content="팀의 소통이 답답해서 만든 온라인 사무실. 왜 만들었고, 어떻게 고쳤고, 어떻게 쓰는지 정리했습니다." />
+    <meta name="theme-color" content="#4a3326" />
+    <meta property="og:title" content="OFFice" />
+    <meta property="og:description" content="궁금할 때 바로 물어볼 수 있는 온라인 사무실" />
+    <meta property="og:image" content="https://jennnyheo.github.io/commu-town/media/og.jpg" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%2364854f' d='M2 0h4v4H2zM1 1h6v2H1z'/%3E%3Cpath fill='%23c65a3c' d='M1 4h6v1H1zM2 5h4v3H2z'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="페이지 안">
+        <a href="#why">배경</a><a href="#improvements">개선</a><a href="#guide">사용법</a><a href="#next">앞으로</a><a href="#techs">Techs</a>
+      </nav>
+      <h1>OFFice</h1>
+      <p>궁금할 때 바로 물어볼 수 있는 온라인 사무실</p>
+    </header>
+
+    <div class="tour">
+      <canvas id="map" tabindex="0" role="application" aria-label="사무실 맵. 방향키로 걸을 수 있습니다."></canvas>
+      <div id="bubbles" aria-hidden="true"></div>
+      <p id="place" aria-hidden="true">사무실</p>
+      <div class="walks">
+        <p>바닥을 눌러 직접 걸어 보세요.</p>
+        <button type="button" data-visit="헤일리">헤일리 만나기</button>
+        <button type="button" data-visit="하준">회의실 들어가기</button>
+        <button type="button" data-visit="제니">제니의 자리 구경하기</button>
+      </div>
+      <p id="spoken" class="unseen" role="status"></p>
+    </div>
+
+    <main>
+      <section id="why" class="why" aria-labelledby="why-title">
+        <h2 id="why-title">WHY?</h2>
+        <div class="story">{{why}}</div>
+      </section>
+
+      <section id="how" class="how" aria-labelledby="how-title">
+        <h2 id="how-title">HOW</h2>
+        <p class="story">{{how}}</p>
+        <dl class="questions">{{questions}}</dl>
+      </section>
+
+      <section id="improvements" class="improvements" aria-labelledby="improvements-title">
+        <h2 id="improvements-title">써 보면서 이렇게 고쳤습니다</h2>
+        <p class="first"><strong>첫 버전</strong> {{firstVersion}}</p>
+        <ol>{{improvements}}</ol>
+      </section>
+
+      <section id="guide" class="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">이렇게 사용하세요</h2>
+        {{scenarios}}
+        <p class="note">시험용 계정으로 녹화했습니다. 카메라와 공유 화면은 그림입니다.</p>
+      </section>
+
+      <section id="features" class="features" aria-labelledby="features-title">
+        <h2 id="features-title">기능 한눈에 보기</h2>
+        <div class="groups">{{features}}</div>
+      </section>
+
+      <section id="next" class="next" aria-labelledby="next-title">
+        <h2 id="next-title">앞으로 이렇게 개선하려고 합니다</h2>
+        {{plans}}
+      </section>
+
+      <section id="techs" class="techs" aria-labelledby="techs-title">
+        <h2 id="techs-title">Techs</h2>
+        <dl>{{techs}}</dl>
+      </section>
+    </main>
+
+    <footer>
+      <p>코드와 실행 방법은 GitHub에 있습니다.</p>
+      <p><a href="{{repo}}">저장소 보기</a> <a href="{{repo}}/blob/main/docs/concept.md">컨셉 문서 보기</a></p>
+    </footer>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

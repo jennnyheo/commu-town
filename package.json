@@ -12,6 +12,8 @@
     "dev:client": "vite",
     "build": "vite build",
     "public": "vite build && tsx scripts/public.mjs",
+    "site": "vite site",
+    "site:build": "vite build site",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "dev:lan": "concurrently -k -n server,voice,client \"npm:dev:server\" \"npm:dev:voice\" \"vite --host\"",
