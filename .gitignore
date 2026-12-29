@@ -1,0 +1,31 @@
+node_modules/
+dist/
+tools/
+*.log
+.DS_Store
+
+# 비밀 키와 설정. 견본(.env.example)만 올린다.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.cloudflared/
+.claude/settings.local.json
+
+# 실제 사용자의 계정과 대화. 백업하려고 복사한 폴더와 파일도 막는다.
+/data*/
+/backup*/
+*.sql
+*.dump
+*.sqlite
+*.db
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# 아직 시험하지 않은 부분과 알려진 한계가 적힌 작업 메모
+CLAUDE.md
+CLAUDE.local.md
