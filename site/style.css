@@ -1,3 +1,4 @@
+/* 한쪽에만 들어간 선(border-top, border-left 같은 것)은 쓰지 않는다. 여백과 배경색으로 나눈다. */
 :root {
   --ink: #3a2a20;
   --muted: #6b5545;
@@ -39,13 +40,13 @@ nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 #map { display: block; width: 100%; height: 100%; cursor: pointer; }
 #map:focus-visible { outline-offset: -4px; }
 #place { position: absolute; top: 0; left: var(--gap); padding: 10px 16px; border-radius: 0 0 8px 8px; background: var(--wood-deep); color: var(--cream); font-weight: 700; pointer-events: none; }
-.walks { position: absolute; left: var(--gap); bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 12px 12px 20px; border-radius: 10px; background: var(--paper); box-shadow: 0 4px 0 var(--wood-deep); }
+.walks { position: absolute; left: var(--gap); bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 12px 12px 20px; border-radius: 10px; background: var(--paper); box-shadow: 0 4px 20px rgb(58 42 32 / 0.3); }
 .walks p { margin-right: 10px; font-weight: 600; }
 .walks button { padding: 9px 14px; border: 1px solid #c4ae90; border-radius: 6px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 600; }
 .walks button:first-of-type { border-color: var(--accent); background: var(--accent); color: #fff; }
 .walks button:hover { border-color: var(--ink); }
 #bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-#bubbles p { position: absolute; top: 0; left: 0; width: max-content; max-width: 250px; padding: 10px 14px; border-radius: 8px; background: var(--paper); font-size: 15px; line-height: 1.5; box-shadow: 0 3px 0 rgb(58 42 32 / 0.35); }
+#bubbles p { position: absolute; top: 0; left: 0; width: max-content; max-width: 250px; padding: 10px 14px; border-radius: 8px; background: var(--paper); font-size: 15px; line-height: 1.5; box-shadow: 0 2px 12px rgb(58 42 32 / 0.25); }
 #bubbles p::after { content: ""; position: absolute; top: 100%; left: calc(50% + var(--tail, 0px) - 7px); border: 7px solid transparent; border-top-color: var(--paper); border-bottom: 0; }
 
 /* 글 */
@@ -60,7 +61,7 @@ h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
 .why .story, .how .story { max-width: 62ch; }
 .how { padding-top: 0; }
 .questions { grid-column: 2; margin-top: 16px; }
-.questions div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 32px; padding: 20px 0; border-top: 1px solid var(--line); }
+.questions div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 32px; padding: 12px 0; }
 .questions dt { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
 
 /* 개선 과정 */
@@ -68,7 +69,8 @@ h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
 .first { margin-top: 32px; padding-bottom: 40px; }
 .first strong { margin-right: 8px; }
 .improvements > ol { list-style: none; }
-.improvements > ol > li { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2.2fr); gap: 20px 64px; padding: 40px 0; border-top: 2px solid #c4ae90; }
+.improvements > ol > li { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2.2fr); gap: 20px 64px; padding: 36px 40px; border-radius: 12px; background: var(--paper); }
+.improvements > ol > li + li { margin-top: 16px; }
 .round p { display: inline-block; padding: 2px 12px; border-radius: 6px; background: var(--leaf); color: #fff; font-size: 15px; font-weight: 700; }
 .round h3 { margin-top: 12px; }
 .improvements dl { display: grid; grid-template-columns: 80px minmax(0, 60ch); gap: 16px; }
@@ -78,42 +80,40 @@ h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
 .improvements ul { margin: 0; padding-left: 20px; }
 
 /* 사용 설명 */
-.guide { position: relative; background: var(--wood); color: var(--cream); padding-top: 128px; }
-.guide::before { content: ""; position: absolute; top: 0; left: 0; max-width: none; width: 100%; height: 32px; background: var(--wall, var(--cream)) 0 0 / 32px 32px; image-rendering: pixelated; }
+.guide { position: relative; background: var(--wood); color: var(--cream); }
 .scenario { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.7fr); gap: 28px 64px; align-items: start; margin-top: 80px; }
 .scenario h3 { font-size: 26px; }
 .scenario p { margin-top: 12px; color: #ecdcc2; }
 .scenario ol { margin-top: 24px; list-style: none; counter-reset: step; }
 .scenario li { position: relative; padding: 0 0 18px 44px; counter-increment: step; }
 .scenario li::before { content: counter(step); position: absolute; top: 1px; left: 0; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--cream); color: var(--ink); font-size: 15px; font-weight: 700; }
-.scenario li:not(:last-child)::after { content: ""; position: absolute; top: 28px; bottom: -1px; left: 13px; width: 2px; background: #8b6a52; }
 .scenario figure { position: relative; justify-self: end; width: min(100%, var(--w) * 1px, 600px * var(--w) / var(--h)); }
 .scenario img { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--wood-deep); }
 .pause { position: absolute; left: 12px; bottom: 12px; padding: 5px 12px; border: 0; border-radius: 6px; background: rgb(58 42 32 / 0.92); color: var(--cream); font-size: 14px; font-weight: 600; }
 .note { margin-top: 40px; color: #d9c4a5; font-size: 15px; text-align: right; }
 
 .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 48px 64px; margin-top: 48px; }
-.groups h3 { padding-bottom: 14px; border-bottom: 2px solid var(--leaf); }
+.groups h3 { color: var(--leaf); }
 .groups dt { margin-top: 18px; font-weight: 700; }
 .groups dd { color: var(--muted); }
 
 /* 개선 과제 */
 .next { background: #e4ebd3; }
-.plan { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2.2fr); gap: 20px 64px; padding: 40px 0; border-top: 2px solid #b3c295; }
+.plan { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2.2fr); gap: 20px 64px; padding: 36px 40px; border-radius: 12px; background: #f8faf2; }
+.plan + .plan { margin-top: 16px; }
 .next h2 + .plan { margin-top: 48px; }
-.next .plan:last-child { padding-bottom: 0; }
 .round span { margin-left: 8px; font-size: 15px; font-weight: 600; color: var(--leaf); }
 .plan > div:last-child > p { max-width: 62ch; }
 .plan > div:last-child > p + p { margin-top: 12px; }
 .plan strong { font-weight: 600; }
 .modes { margin-top: 24px; }
-.modes div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 32px; padding: 14px 0; border-top: 1px solid #b3c295; }
+.modes div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 32px; padding: 7px 0; }
 .modes dt { font-weight: 700; }
 .sketch { max-width: 460px; margin-top: 28px; }
-.said, .ask { padding: 14px 18px; border-radius: 10px; background: var(--paper); }
+.said, .ask { padding: 14px 18px; border-radius: 10px; background: #e4ebd3; }
 .said { width: fit-content; }
 .said b { display: block; font-size: 14px; }
-.ask { margin: 10px 0 0 28px; box-shadow: 0 3px 0 #9fb07f; }
+.ask { margin: 10px 0 0 28px; }
 .entry { margin-top: 4px; font-size: 19px; font-weight: 700; }
 .choices { display: flex; gap: 8px; margin-top: 12px; }
 .choices span { padding: 6px 14px; border: 1px solid #c4ae90; border-radius: 6px; background: #fff; font-size: 15px; font-weight: 600; }
@@ -138,7 +138,6 @@ footer a { margin-right: 20px; color: inherit; font-weight: 600; text-underline-
   .walks { position: static; padding: 16px var(--gap) 20px; border-radius: 0; box-shadow: none; background: #f3e8d4; }
   .walks p { width: 100%; }
   section { padding-block: 64px; }
-  .guide { padding-top: 96px; }
   .why, .how, .scenario, .plan, .improvements > ol > li { grid-template-columns: minmax(0, 1fr); }
   .how { padding-top: 0; }
   .questions { grid-column: 1; }
@@ -146,6 +145,7 @@ footer a { margin-right: 20px; color: inherit; font-weight: 600; text-underline-
   .improvements dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .improvements dd { margin-bottom: 12px; }
   .scenario { margin-top: 56px; }
+  .plan, .improvements > ol > li { padding: 24px 20px; }
   .scenario figure { justify-self: start; }
   .note { text-align: left; }
   .modes div { grid-template-columns: minmax(0, 1fr); }
