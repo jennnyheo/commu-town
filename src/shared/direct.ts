@@ -3,6 +3,8 @@ export interface Person {
   name: string;
   color: number;
   role: string;
+  /** Status. 없으면 빈 문자열 */
+  status: string;
 }
 export interface DirectMessage {
   id: number;

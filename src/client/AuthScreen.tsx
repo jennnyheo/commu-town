@@ -63,7 +63,7 @@ export function AuthScreen({ link, needsSetup, notice, onLinkDone, onSignedIn }:
   return (
     <main className="lobby">
       <form className="card" onSubmit={submit}>
-        <p className="brand">메타버스 오피스</p>
+        <p className="brand">OFFice</p>
         <h1>{title}</h1>
         {mode === "login" && needsSetup && (
           <p className="hint">

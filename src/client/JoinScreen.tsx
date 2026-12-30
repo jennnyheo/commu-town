@@ -23,7 +23,7 @@ export function JoinScreen({ me, notice, busy, onJoin, onLogout }: Props) {
   return (
     <main className="lobby">
       <form className="card" onSubmit={submit}>
-        <p className="brand">메타버스 오피스</p>
+        <p className="brand">OFFice</p>
         <h1>{me.name} 님, 어서 오세요</h1>
         <label>
           이름

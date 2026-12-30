@@ -2,6 +2,7 @@ import type { LinkInfo, Me, MemberAccount, NewLink, PendingInvite, Role } from "
 import { CHAT_HISTORY, type ChatHistory, type ChatMessage } from "../shared/chat";
 import type { DirectHistory, DirectMessage, Person } from "../shared/direct";
 import { NAME_MAX, sameName } from "../shared/config";
+import { MAX_PLANS, type MyPlans, type NewPlan, PAST_DAYS, type Plan, type Status } from "../shared/status";
 import type { Db } from "./db";
 import { hashToken, newToken } from "./secrets";
 
@@ -54,7 +55,25 @@ create table if not exists desks (
   area text primary key,
   user_id uuid not null unique references users on delete cascade,
   decor text not null
-);`;
+);
+-- 직접 고른 상태와 고른 시각. 일정이 시작되면 일정이 앞서고, 그 뒤에 다시 고르면 고른 것이 앞선다.
+-- 일정 중에 고른 상태는 그 일정 동안만 쓴다(status_temp). 끝나면 일정 전 상태(status_before)로 돌아간다.
+alter table users add column if not exists status text;
+alter table users add column if not exists status_at timestamptz;
+alter table users add column if not exists status_before text;
+alter table users add column if not exists status_temp boolean not null default false;
+create table if not exists plans (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users on delete cascade,
+  status text not null,
+  title text not null,
+  starts_at timestamptz not null,
+  ends_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+-- 공개 설정이 생기기 전의 일정은 본인만 보는 것으로 등록했다.
+alter table plans add column if not exists open boolean not null default false;
+create index if not exists plans_user on plans (user_id, ends_at);`;
 
 export const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 export const SESSION_DAYS = 30;
@@ -62,6 +81,19 @@ const INVITE_DAYS = 7;
 const RESET_DAYS = 1;
 
 const ME = "users.id, users.email, users.name, users.color, users.role";
+/** 지금 상태를 정하는 일정을 users에 붙인다. 겹치면 나중에 시작한 것을 쓴다. */
+const NOW_PLAN = `left join lateral (
+  select p.id, p.status from plans p
+  where p.user_id = users.id and p.starts_at <= now() and p.ends_at > now()
+    and (status_at is null or greatest(p.starts_at, p.created_at) > status_at)
+  order by greatest(p.starts_at, p.created_at) desc limit 1
+) plan on true`;
+const PLAN = `id, status, title, open, ends_at <= now() as ended,
+  (extract(epoch from starts_at) * 1000)::float8 as "startsAt",
+  (extract(epoch from ends_at) * 1000)::float8 as "endsAt"`;
+const IN_PLAN =
+  "exists (select 1 from plans p where p.user_id = users.id and p.starts_at <= now() and p.ends_at > now())";
+const NOW_STATUS = "coalesce(plan.status, users.status, '')";
 const days = (n: number) => new Date(Date.now() + n * 86_400_000);
 
 export interface NewUser {
@@ -126,6 +158,13 @@ export async function createStore(db: Db) {
     );
     return { token, expiresAt: expiresAt.getTime() };
   }
+
+  /** 일정이 끝난 사람은 일정 중에 고른 상태를 버리고 일정 전 상태로 되돌린다. */
+  const restore = () =>
+    db.query(
+      `update users set status = status_before, status_before = null, status_temp = false
+       where status_temp and not ${IN_PLAN}`,
+    );
 
   return {
     close: () => db.close(),
@@ -227,8 +266,83 @@ export async function createStore(db: Db) {
       return user;
     },
 
-    people: () =>
-      db.query<Person>("select id, name, color, role from users where not disabled order by name, id"),
+    async people() {
+      await restore();
+      return db.query<Person>(
+        `select users.id, name, color, role, ${NOW_STATUS} as status
+         from users ${NOW_PLAN} where not disabled order by name, users.id`,
+      );
+    },
+
+    async statusOf(userId: string) {
+      await restore();
+      const row = await one<{ status: string }>(
+        `select ${NOW_STATUS} as status from users ${NOW_PLAN} where users.id = $1`,
+        [userId],
+      );
+      return row?.status ?? "";
+    },
+    /** null이면 상태를 지운다. 진행 중인 일정보다 앞선다. */
+    async setStatus(userId: string, status: Status | null) {
+      await restore();
+      await db.query(
+        `update users set status = $2, status_at = now(), status_temp = ${IN_PLAN},
+           status_before = case when not ${IN_PLAN} then null when status_temp then status_before else status end
+         where id = $1`,
+        [userId, status],
+      );
+    },
+    async plans(userId: string): Promise<MyPlans> {
+      const plans = await db.query<Plan>(
+        `select ${PLAN} from plans
+         where user_id = $1 and ends_at > now() - interval '${PAST_DAYS} days' order by starts_at, id`,
+        [userId],
+      );
+      const active = await one<{ id: string | null }>(
+        `select plan.id from users ${NOW_PLAN} where users.id = $1`,
+        [userId],
+      );
+      return { plans, active: active?.id ?? null };
+    },
+    /** 다른 사람에게 보여 줄 일정. 공개한 것 중 끝나지 않은 것만 */
+    openPlans: (userId: string) =>
+      db.query<Plan>(
+        `select ${PLAN} from plans
+         where user_id = $1 and open and ends_at > now()
+           and exists (select 1 from users where users.id = $1 and not disabled)
+         order by starts_at, id`,
+        [userId],
+      ),
+    openPlan: async (userId: string, id: string, open: boolean) =>
+      (
+        await db.query("update plans set open = $3 where id = $1 and user_id = $2 returning id", [
+          id,
+          userId,
+          open,
+        ])
+      ).length > 0,
+    /** 등록해 둔 일정이 너무 많으면 false. */
+    addPlan: async (userId: string, plan: NewPlan) =>
+      (
+        await db.query(
+          `insert into plans (user_id, status, title, starts_at, ends_at, open)
+           select $1::uuid, $2::text, $3::text, $4::timestamptz, $5::timestamptz, $6::boolean
+           where (select count(*) from plans where user_id = $1::uuid and ends_at > now()) < ${MAX_PLANS}
+           returning id`,
+          [userId, plan.status, plan.title, new Date(plan.startsAt), new Date(plan.endsAt), plan.open],
+        )
+      ).length > 0,
+    async deletePlan(userId: string, id: string) {
+      await restore();
+      const gone = await db.query("delete from plans where id = $1 and user_id = $2 returning id", [id, userId]);
+      // 진행 중인 일정을 지우면, 그동안 직접 고른 상태는 그대로 둔다.
+      await db.query(
+        `update users set status_before = null, status_temp = false
+         where id = $1 and status_temp and not ${IN_PLAN}`,
+        [userId],
+      );
+      return gone.length > 0;
+    },
 
     /** 이용이 중지된 사람의 자리는 빈자리로 본다. */
     desks: () =>

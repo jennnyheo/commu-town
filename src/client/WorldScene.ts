@@ -116,6 +116,7 @@ export class WorldScene extends Phaser.Scene {
       walking = this.followPath(SPEED * dt);
     }
     this.self.update(this.pos.x, this.pos.y, this.dir, walking, online, dt);
+    this.self.show(this.room.state.players.get(this.room.sessionId)?.status ?? "");
 
     const last = this.lastSent;
     const changed = last.x !== this.pos.x || last.y !== this.pos.y || last.dir !== this.dir;
@@ -146,6 +147,7 @@ export class WorldScene extends Phaser.Scene {
       const { avatar } = other;
       const walking = Math.hypot(at.x - avatar.x, at.y - avatar.y) > 0.05;
       avatar.update(at.x, at.y, p.dir as Direction, walking, p.connected, dt);
+      avatar.show(p.status);
     });
 
     for (const [id, other] of this.others) {

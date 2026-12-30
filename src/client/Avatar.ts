@@ -1,5 +1,6 @@
 import type * as Phaser from "phaser";
 import type { Direction } from "../shared/config";
+import { isStatus, ONLINE_COLOR, STATUS_COLORS, STATUS_NAMES } from "../shared/status";
 import { ART_H, ART_W, FRAMES, paintAvatar } from "./avatarArt";
 import { Bubble } from "./Bubble";
 import { pixelTexture } from "./drawMap";
@@ -17,14 +18,17 @@ function poseTexture(scene: Phaser.Scene, color: number, dir: Direction, frame: 
 export class Avatar {
   private root: Phaser.GameObjects.Container;
   private body: Phaser.GameObjects.Image;
+  private label: Phaser.GameObjects.Text;
+  private plate: Phaser.GameObjects.Graphics;
+  private status: string | null = null;
   private walkTime = 0;
   private bubble: Bubble | null = null;
 
   constructor(
     private scene: Phaser.Scene,
-    name: string,
+    private name: string,
     private color: number,
-    isSelf: boolean,
+    private isSelf: boolean,
   ) {
     const shadow = scene.add.graphics();
     if (isSelf) shadow.lineStyle(2, 0xfff3d6, 0.95).strokeEllipse(0, 0, 34, 16);
@@ -34,7 +38,8 @@ export class Avatar {
       .setOrigin(0.5, 1)
       .setScale(DOT);
 
-    const label = scene.add
+    this.plate = scene.add.graphics();
+    this.label = scene.add
       .text(5, -66, name, {
         fontFamily: "Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",
         fontSize: "13px",
@@ -42,15 +47,9 @@ export class Avatar {
       })
       .setResolution(3)
       .setOrigin(0.5);
-    const width = label.width + 26;
-    const plate = scene.add
-      .graphics()
-      .fillStyle(isSelf ? 0xa8452c : 0x3a2a20, 0.9)
-      .fillRoundedRect(-width / 2, -76, width, 20, 6)
-      .fillStyle(0x9ccb6f)
-      .fillCircle(-width / 2 + 10, -66, 3.5);
 
-    this.root = scene.add.container(0, 0, [shadow, this.body, plate, label]);
+    this.root = scene.add.container(0, 0, [shadow, this.body, this.plate, this.label]);
+    this.show("");
   }
 
   get x() {
@@ -61,6 +60,21 @@ export class Avatar {
   }
   get target() {
     return this.root;
+  }
+
+  /** 이름표에 상태를 붙인다. 바뀌었을 때만 다시 그린다. */
+  show(status: string) {
+    if (status === this.status) return;
+    this.status = status;
+    const known = isStatus(status);
+    this.label.setText(known ? `${this.name} · ${STATUS_NAMES[status]}` : this.name);
+    const width = this.label.width + 26;
+    this.plate
+      .clear()
+      .fillStyle(this.isSelf ? 0xa8452c : 0x3a2a20, 0.9)
+      .fillRoundedRect(-width / 2, -76, width, 20, 6)
+      .fillStyle(known ? STATUS_COLORS[status] : ONLINE_COLOR)
+      .fillCircle(-width / 2 + 10, -66, 3.5);
   }
 
   update(x: number, y: number, dir: Direction, walking: boolean, connected: boolean, dt: number) {

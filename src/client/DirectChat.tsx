@@ -3,6 +3,7 @@ import { CHAT_MAX, cleanChat } from "../shared/chat";
 import type { Person } from "../shared/direct";
 import { Face } from "./Face";
 import { Icon } from "./Icon";
+import { StatusTag } from "./StatusTag";
 import type { Direct } from "./useDirect";
 import { when } from "./when";
 
@@ -77,7 +78,10 @@ export function DirectChat({ person, active, direct, myId, online, onBack }: Pro
         <Face color={person.color} />
         <span>
           <strong>{person.name}</strong>
-          <small>{active ? "온라인" : "오프라인"}</small>
+          <small>
+            {person.status && (active || person.status !== "focus") && <StatusTag status={person.status} />}
+            {active ? "온라인" : "오프라인"}
+          </small>
         </span>
       </header>
       <ol ref={list} aria-live="polite">

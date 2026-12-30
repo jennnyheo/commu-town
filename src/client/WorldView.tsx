@@ -13,8 +13,11 @@ import { Icon, type IconName } from "./Icon";
 import { MapControl } from "./mapControl";
 import { Meeting } from "./Meeting";
 import type { World } from "./network";
+import { PersonPlans } from "./PersonPlans";
 import { Roster } from "./Roster";
 import { ScreenShares } from "./ScreenShare";
+import { StatusDialog } from "./StatusDialog";
+import { StatusTag } from "./StatusTag";
 import { TalkStrip, VoiceControls, VoiceNotice } from "./Talk";
 import { useChat } from "./useChat";
 import { useDesks } from "./useDesks";
@@ -48,9 +51,13 @@ export function WorldView({ room, me, online, onLeave }: Props) {
   const chat = useChat(room);
   const [panel, setPanel] = useState<Panel | null>(() => (matchMedia(NARROW).matches ? null : "chat"));
   const [managing, setManaging] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const people = usePeople(room);
+  /** 일정을 보고 있는 사람 */
+  const [plansOf, setPlansOf] = useState<string | null>(null);
+  const planner = people.find((p) => p.id === plansOf);
   const [decorating, setDecorating] = useState(false);
   const [control] = useState(() => new MapControl());
-  const people = usePeople(room);
   const desks = useDesks(room);
   /** 메시지를 주고받는 상대. 목록을 보고 있으면 null. */
   const [talkingTo, setTalkingTo] = useState<string | null>(null);
@@ -165,6 +172,7 @@ export function WorldView({ room, me, online, onLeave }: Props) {
               unread={direct.unread}
               placeName={placeName}
               onChat={setTalkingTo}
+              onPlans={setPlansOf}
               onKick={isAdmin ? (userId) => {
                       for (const m of members) if (m.userId === userId) room.send("kick", { id: m.id });
                     } : undefined}
@@ -188,13 +196,13 @@ export function WorldView({ room, me, online, onLeave }: Props) {
       </aside>
 
       <footer className="bar">
-        <div className="myself">
+        <button type="button" className="myself" title="내 상태 바꾸기" onClick={() => setChoosing(true)}>
           <Face color={me.color} />
           <span>
             <strong>{self?.name ?? me.name}</strong>
-            <small>{online ? "온라인" : "연결 끊김"}</small>
+            <small>{online ? <StatusTag status={self?.status ?? ""} /> : "연결 끊김"}</small>
           </span>
-        </div>
+        </button>
         <div className="tools">
           <VoiceControls voice={voice} online={online} />
           <span className="keys">맵을 누르거나 WASD로 이동</span>
@@ -236,6 +244,15 @@ export function WorldView({ room, me, online, onLeave }: Props) {
           </button>
         </div>
       </footer>
+      {choosing && (
+        <StatusDialog
+          room={room}
+          status={self?.status ?? ""}
+          online={online}
+          onClose={() => setChoosing(false)}
+        />
+      )}
+      {planner && <PersonPlans room={room} person={planner} onClose={() => setPlansOf(null)} />}
       {decorating && (
         <DeskDialog
           room={room}

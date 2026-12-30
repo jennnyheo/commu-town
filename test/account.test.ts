@@ -177,7 +177,7 @@ test("1:1 메시지는 두 사람만 받고, 없던 사람은 나중에 들어�
 test("사람 목록에는 접속하지 않은 사람도 있고 이메일은 없다", async () => {
   const [a, away] = await Promise.all([account("가"), account("자리 비움")]);
   const people = await (await enter(a.cookie)).request<any, object[]>("people");
-  expect(people).toContainEqual({ id: away.user.id, name: "자리 비움", color: 1, role: "member" });
+  expect(people).toContainEqual({ id: away.user.id, name: "자리 비움", color: 1, role: "member", status: "" });
 });
 
 test("자리는 한 사람이 하나씩 갖고, 주인만 꾸민다", async () => {

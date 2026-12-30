@@ -12,6 +12,8 @@ export const Player = schema(
     role: t.string(),
     /** 마이크, 카메라, 화면 공유 중 하나라도 켰는지 */
     live: t.boolean(),
+    /** Status. 없으면 빈 문자열 */
+    status: t.string(),
     /** 계정 id. 봇은 접속할 때마다 새로 받는 임시 id */
     userId: t.string(),
   },

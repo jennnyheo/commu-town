@@ -22,6 +22,7 @@ import {
 import { cleanDecor, defaultDecor } from "../shared/decor";
 import type { DirectHistory, DirectMessage } from "../shared/direct";
 import { AREAS, areaAt, canStand, OFFICES, pathIsClear, randomSpawn } from "../shared/map";
+import { cleanPlan, isStatus, type MyPlans, type Plan } from "../shared/status";
 import { canTalk } from "../shared/talk";
 import { Desk, Player, WorldState } from "./state";
 import { sameSecret } from "./secrets";
@@ -34,6 +35,8 @@ const SPEED_TOLERANCE = 1.25;
 const MAX_BUDGET = SPEED;
 /** 대화 상대를 다시 계산하는 주기 (ms) */
 const TALK_INTERVAL = 200;
+/** 일정이 시작되거나 끝났는지 확인하는 주기 (ms) */
+const STATUS_INTERVAL = 5000;
 
 /** 입장한 사람. 봇은 계정이 없어 userId가 null이고, 가입한 사람과 겹치지 않는 이름을 받는다. */
 interface Entrant {
@@ -41,6 +44,7 @@ interface Entrant {
   name: string;
   color: number;
   role: Role;
+  status: string;
   /** 봇이 쓰면 안 되는 이름 */
   taken?: string[];
 }
@@ -74,13 +78,14 @@ export class WorldRoom extends Room<{ state: WorldState }> {
       const profile = cleanProfile(options.name, options.color);
       if (!profile) throw new ServerError(400, "이름을 입력해 주세요.");
       const taken = (await WorldRoom.store.members()).map((m) => m.name);
-      return { userId: null, role: "member", ...profile, taken };
+      return { userId: null, role: "member", status: "", ...profile, taken };
     }
     const user = sameOrigin(headers.get("origin"), headers.get("host"))
       ? await userFromCookie(WorldRoom.store, headers.get("cookie"))
       : undefined;
     if (!user) throw new ServerError(401, "로그인이 필요합니다.");
-    return { userId: user.id, name: user.name, color: user.color, role: user.role };
+    const status = await WorldRoom.store.statusOf(user.id);
+    return { userId: user.id, name: user.name, color: user.color, role: user.role, status };
   }
 
   /** 그 계정으로 들어와 있는 모든 접속을 끊는다. */
@@ -111,6 +116,21 @@ export class WorldRoom extends Room<{ state: WorldState }> {
         if (user === userId && player) Object.assign(player, { name, color });
       }
   }
+  /** 바뀐 상태를 아바타와 사람 목록에 반영한다. 접속하지 않은 사람의 상태도 바뀔 수 있다. */
+  static async refreshStatuses() {
+    if (WorldRoom.open.size === 0) return;
+    const people = await WorldRoom.store.people();
+    const statuses = new Map(people.map((p) => [p.id, p.status]));
+    const key = JSON.stringify([...statuses]);
+    for (const room of WorldRoom.open) {
+      for (const [id, user] of room.userIds) {
+        const player = room.state.players.get(id);
+        if (user && player) player.status = statuses.get(user) ?? "";
+      }
+      if (room.shownStatuses !== key) room.broadcast("people-changed");
+      room.shownStatuses = key;
+    }
+  }
   static setRole(userId: string, role: Role) {
     for (const room of WorldRoom.open)
       for (const [id, user] of room.userIds) {
@@ -128,6 +148,8 @@ export class WorldRoom extends Room<{ state: WorldState }> {
   private chatTokens = new Map<string, { count: number; at: number }>();
   /** 접속별 계정 */
   private userIds = new Map<string, string | null>();
+  /** 마지막으로 알린 모두의 상태 */
+  private shownStatuses = "";
   /** 봇과의 1:1 대화. 봇은 계정이 없어서 DB에 저장할 수 없다. */
   private botMessages: DirectMessage[] = [];
   /** 끊긴 뒤 재접속을 기다리는 자리 */
@@ -160,6 +182,45 @@ export class WorldRoom extends Room<{ state: WorldState }> {
       if (pair && !this.isBot(pair.other) && !this.isBot(pair.me)) await store.readDirect(pair.me, pair.other);
       return { ok: pair !== null };
     });
+    this.onMessage("status", async (client, message: unknown) => {
+      const me = this.userIds.get(client.sessionId);
+      const status = (message as { status?: unknown } | null)?.status;
+      if (!me || (status !== null && !isStatus(status))) return { ok: false };
+      await store.setStatus(me, status);
+      await WorldRoom.refreshStatuses();
+      return { ok: true };
+    });
+    this.onMessage("plans", (client): Promise<MyPlans> | MyPlans => {
+      const me = this.userIds.get(client.sessionId);
+      return me ? store.plans(me) : { plans: [], active: null };
+    });
+    this.onMessage("plans-of", (client, message: unknown): Promise<Plan[]> | Plan[] => {
+      const id = (message as { id?: unknown } | null)?.id;
+      if (!this.userIds.get(client.sessionId) || typeof id !== "string" || !UUID.test(id)) return [];
+      return store.openPlans(id);
+    });
+    this.onMessage("plan-open", async (client, message: unknown) => {
+      const me = this.userIds.get(client.sessionId);
+      const { id, open } = (message ?? {}) as { id?: unknown; open?: unknown };
+      if (!me || typeof id !== "string" || !UUID.test(id) || typeof open !== "boolean") return { ok: false };
+      return { ok: await store.openPlan(me, id, open) };
+    });
+    this.onMessage("plan-add", async (client, message: unknown) => {
+      const me = this.userIds.get(client.sessionId);
+      const plan = cleanPlan(message, Date.now());
+      if (!me || !plan) return { ok: false };
+      const ok = await store.addPlan(me, plan);
+      await WorldRoom.refreshStatuses();
+      return { ok };
+    });
+    this.onMessage("plan-delete", async (client, message: unknown) => {
+      const me = this.userIds.get(client.sessionId);
+      const id = (message as { id?: unknown } | null)?.id;
+      if (!me || typeof id !== "string" || !UUID.test(id)) return { ok: false };
+      const ok = await store.deletePlan(me, id);
+      await WorldRoom.refreshStatuses();
+      return { ok };
+    });
     this.onMessage("live", (client, on: unknown) => {
       const player = this.state.players.get(client.sessionId);
       if (player) player.live = on === true;
@@ -181,6 +242,11 @@ export class WorldRoom extends Room<{ state: WorldState }> {
         : { ok: false };
     });
     this.clock.setInterval(() => this.updatePeers(), TALK_INTERVAL);
+    this.clock.setInterval(
+      () =>
+        WorldRoom.refreshStatuses().catch((error) => console.error("상태를 갱신하지 못했습니다.", error)),
+      STATUS_INTERVAL,
+    );
   }
 
   onDispose() {
@@ -192,6 +258,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     player.name = entrant.userId ? entrant.name : this.freeName(entrant.name, entrant.taken ?? []);
     player.color = entrant.color;
     player.role = entrant.role;
+    player.status = entrant.status;
     player.userId = entrant.userId ?? randomUUID();
     player.dir = "down";
     player.connected = true;
